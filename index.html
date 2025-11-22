@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador de Planilhas - Sistema de Logística</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Garantir que checkboxes apareçam - FORÇADO */
+        .modal-selection {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 2rem !important;
+            margin-bottom: 1.5rem !important;
+            padding: 1.5rem !important;
+            background: #eff6ff !important;
+            border-radius: 8px !important;
+            border: 3px solid #2563eb !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .checkbox-label {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            font-size: 1.1rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            color: #1e293b !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .checkbox-label input[type="checkbox"] {
+            display: inline-block !important;
+            width: 22px !important;
+            height: 22px !important;
+            cursor: pointer !important;
+            accent-color: #2563eb !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin: 0 !important;
+        }
+        .checkbox-label span {
+            user-select: none !important;
+            display: inline !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .checkbox-label:hover {
+            color: #2563eb !important;
+        }
+    </style>
+    
+    <!-- SheetJS para processamento de Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-ship"></i>
+                    <h1>Comparador de Planilhas</h1>
+                </div>
+                <div class="header-subtitle">
+                    Sistema de Análise de Freight Forwarding
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Seção de Upload -->
+            <section class="card upload-section" id="uploadSection">
+                <div class="card-header">
+                    <h2><i class="fas fa-upload"></i> 1. Upload das Planilhas</h2>
+                    <p class="subtitle">Faça upload das planilhas do cliente e do sistema</p>
+                </div>
+                <div class="card-body">
+                    <div class="upload-grid-three">
+                        <!-- Upload Modal Cliente -->
+                        <div class="upload-area" id="uploadModalCliente">
+                            <div class="upload-box" id="dropzoneModalCliente">
+                                <i class="fas fa-plane-departure upload-icon"></i>
+                                <h3>Modal Cliente</h3>
+                                <p>Planilha com Aéreo/Marítimo</p>
+                                <p class="file-info">Excel (.xlsx, .xls) ou CSV</p>
+                                <input type="file" id="fileModalCliente" accept=".xlsx,.xls,.csv" hidden>
+                            </div>
+                            <div class="file-status" id="statusModalCliente"></div>
+                        </div>
+
+                        <!-- Upload Pickup Cliente -->
+                        <div class="upload-area" id="uploadPickupCliente">
+                            <div class="upload-box" id="dropzonePickupCliente">
+                                <i class="fas fa-truck upload-icon"></i>
+                                <h3>Pickup Cliente</h3>
+                                <p>Planilha com valores de coleta</p>
+                                <p class="file-info">Excel (.xlsx, .xls) ou CSV</p>
+                                <input type="file" id="filePickupCliente" accept=".xlsx,.xls,.csv" hidden>
+                            </div>
+                            <div class="file-status" id="statusPickupCliente"></div>
+                        </div>
+
+                        <!-- Upload Sistema -->
+                        <div class="upload-area" id="uploadSistema">
+                            <div class="upload-box" id="dropzoneSistema">
+                                <i class="fas fa-database upload-icon"></i>
+                                <h3>Planilha Sistema</h3>
+                                <p>Seus valores consolidados</p>
+                                <p class="file-info">Excel (.xlsx, .xls) ou CSV</p>
+                                <input type="file" id="fileSistema" accept=".xlsx,.xls,.csv" hidden>
+                            </div>
+                            <div class="file-status" id="statusSistema"></div>
+                        </div>
+                    </div>
+
+                    <!-- Seleção de Modais (SEMPRE VISÍVEL) -->
+                    <div class="card" style="margin-top: 2rem;">
+                        <div class="card-header">
+                            <h2><i class="fas fa-filter"></i> Selecione os Modais para Processar</h2>
+                            <p class="subtitle">Escolha quais modais deseja analisar (Aéreo, Marítimo ou ambos)</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="modal-selection">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="checkAereo" checked>
+                                    <span>✈️ Processar Modal Aéreo</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="checkMaritimo" checked>
+                                    <span>🚢 Processar Modal Marítimo</span>
+                                </label>
+                            </div>
+                            <p style="margin-top: 1rem; color: #64748b; font-size: 0.9rem;">
+                                <i class="fas fa-info-circle"></i> 
+                                <strong>Dica:</strong> Você pode desmarcar um dos modais para processar apenas Aéreo ou apenas Marítimo
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Configuração de Colunas -->
+                    <div class="config-section" id="configSection" style="display: none;">
+                        <h3><i class="fas fa-cog"></i> Configuração de Colunas</h3>
+                        
+                        <!-- Config Modal Cliente -->
+                        <div class="config-subsection">
+                            <h4>📄 Planilha Modal Cliente</h4>
+
+                            <div class="config-grid">
+                                <div class="config-group">
+                                    <label for="colModalHouse">Coluna House:</label>
+                                    <select id="colModalHouse" class="config-select"></select>
+                                </div>
+                                <div class="config-group">
+                                    <label for="colModalAereo">Coluna Aéreo:</label>
+                                    <select id="colModalAereo" class="config-select"></select>
+                                </div>
+                                <div class="config-group">
+                                    <label for="colModalMaritimo">Coluna Marítimo:</label>
+                                    <select id="colModalMaritimo" class="config-select"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config Pickup Cliente -->
+                        <div class="config-subsection">
+                            <h4>🚚 Planilha Pickup Cliente</h4>
+                            <div class="config-grid">
+                                <div class="config-group">
+                                    <label for="colPickupHouse">Coluna House:</label>
+                                    <select id="colPickupHouse" class="config-select"></select>
+                                </div>
+                                <div class="config-group">
+                                    <label for="colPickupValor">Coluna Valor Pickup:</label>
+                                    <select id="colPickupValor" class="config-select"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config Sistema -->
+                        <div class="config-subsection">
+                            <h4>💾 Planilha Sistema</h4>
+                            <div class="config-grid">
+                                <div class="config-group">
+                                    <label for="colSistemaHouse">Coluna House:</label>
+                                    <select id="colSistemaHouse" class="config-select"></select>
+                                </div>
+                                <div class="config-group">
+                                    <label for="colSistemaAereo">Coluna Aéreo (consolidado):</label>
+                                    <select id="colSistemaAereo" class="config-select"></select>
+                                </div>
+                                <div class="config-group">
+                                    <label for="colSistemaMaritimo">Coluna Marítimo (consolidado):</label>
+                                    <select id="colSistemaMaritimo" class="config-select"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg" id="btnProcessar">
+                            <i class="fas fa-play"></i> Processar e Comparar Planilhas
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div class="loading" id="loadingIndicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>Processando dados...</p>
+            </div>
+
+            <!-- Seção de Consolidação -->
+            <section class="card consolidation-section" id="consolidationSection" style="display: none;">
+                <div class="card-header">
+                    <h2><i class="fas fa-calculator"></i> 2. Consolidação da Planilha do Cliente</h2>
+                    <p class="subtitle">Houses duplicados foram automaticamente somados</p>
+                </div>
+                <div class="card-body">
+                    <!-- Tabs para Aéreo e Marítimo -->
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="aereo">
+                            <i class="fas fa-plane"></i> Modal Aéreo
+                        </button>
+                        <button class="tab-btn" data-tab="maritimo">
+                            <i class="fas fa-ship"></i> Modal Marítimo
+                        </button>
+                    </div>
+
+                    <!-- Tab Content Aéreo -->
+                    <div class="tab-content active" id="tabAereo">
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalHousesAereo">0</div>
+                                    <div class="stat-label">Houses Únicos</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalDuplicadosAereo">0</div>
+                                    <div class="stat-label">Houses Duplicados</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalValorAereo">R$ 0</div>
+                                    <div class="stat-label">Valor Total</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="tableAereoConsolidado">
+                                <thead>
+                                    <tr>
+                                        <th>House</th>
+                                        <th>Aéreo Original</th>
+                                        <th>Pickup</th>
+                                        <th>Total Consolidado</th>
+                                        <th>Ocorrências</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content Marítimo -->
+                    <div class="tab-content" id="tabMaritimo">
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalHousesMaritimo">0</div>
+                                    <div class="stat-label">Houses Únicos</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalDuplicadosMaritimo">0</div>
+                                    <div class="stat-label">Houses Duplicados</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalValorMaritimo">R$ 0</div>
+                                    <div class="stat-label">Valor Total</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="tableMaritimoConsolidado">
+                                <thead>
+                                    <tr>
+                                        <th>House</th>
+                                        <th>Marítimo Original</th>
+                                        <th>Pickup</th>
+                                        <th>Total Consolidado</th>
+                                        <th>Ocorrências</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Comparação -->
+            <section class="card comparison-section" id="comparisonSection" style="display: none;">
+                <div class="card-header">
+                    <h2><i class="fas fa-balance-scale"></i> 3. Comparação Cliente vs Sistema</h2>
+                    <p class="subtitle">Análise de divergências entre as planilhas</p>
+                </div>
+                <div class="card-body">
+                    <!-- Dashboard de Resumo -->
+                    <div class="dashboard">
+                        <div class="dashboard-card success">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="dashboard-info">
+                                <div class="dashboard-value" id="totalOk">0</div>
+                                <div class="dashboard-label">Valores Corretos</div>
+                            </div>
+                        </div>
+                        <div class="dashboard-card warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div class="dashboard-info">
+                                <div class="dashboard-value" id="totalWarning">0</div>
+                                <div class="dashboard-label">Pequenas Diferenças</div>
+                            </div>
+                        </div>
+                        <div class="dashboard-card danger">
+                            <i class="fas fa-times-circle"></i>
+                            <div class="dashboard-info">
+                                <div class="dashboard-value" id="totalError">0</div>
+                                <div class="dashboard-label">Grandes Diferenças</div>
+                            </div>
+                        </div>
+                        <div class="dashboard-card info">
+                            <i class="fas fa-dollar-sign"></i>
+                            <div class="dashboard-info">
+                                <div class="dashboard-value" id="totalDiferenca">R$ 0</div>
+                                <div class="dashboard-label">Total de Diferenças</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs de Comparação -->
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="compAereo">
+                            <i class="fas fa-plane"></i> Comparação Aéreo
+                        </button>
+                        <button class="tab-btn" data-tab="compMaritimo">
+                            <i class="fas fa-ship"></i> Comparação Marítimo
+                        </button>
+                    </div>
+
+                    <!-- Comparação Aéreo -->
+                    <div class="tab-content active" id="tabCompAereo">
+                        <div class="table-container">
+                            <table class="data-table comparison-table" id="tableCompAereo">
+                                <thead>
+                                    <tr>
+                                        <th>House</th>
+                                        <th>Cliente (Consolidado)</th>
+                                        <th>Detalhamento</th>
+                                        <th>Sistema</th>
+                                        <th>Diferença</th>
+                                        <th>%</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Comparação Marítimo -->
+                    <div class="tab-content" id="tabCompMaritimo">
+                        <div class="table-container">
+                            <table class="data-table comparison-table" id="tableCompMaritimo">
+                                <thead>
+                                    <tr>
+                                        <th>House</th>
+                                        <th>Cliente (Consolidado)</th>
+                                        <th>Detalhamento</th>
+                                        <th>Sistema</th>
+                                        <th>Diferença</th>
+                                        <th>%</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Botão de Download -->
+                    <div class="action-buttons">
+                        <button class="btn btn-success btn-lg" id="btnDownload">
+                            <i class="fas fa-download"></i> Download Planilha Comparada (Excel)
+                        </button>
+                        <button class="btn btn-secondary btn-lg" id="btnReset">
+                            <i class="fas fa-redo"></i> Nova Análise
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Sistema de Comparação de Planilhas de Logística | Desenvolvido para análise de Freight Forwarding</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Checkbox</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            background: #f5f5f5;
+        }
+        .modal-selection {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #eff6ff;
+            border-radius: 8px;
+            border: 2px solid #2563eb;
+            max-width: 600px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #1e293b;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #2563eb;
+        }
+        .checkbox-label span {
+            user-select: none;
+        }
+        .checkbox-label:hover {
+            color: #2563eb;
+        }
+        button {
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1e40af;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Teste de Checkboxes</h1>
+    
+    <div class="modal-selection">
+        <label class="checkbox-label">
+            <input type="checkbox" id="checkAereo" checked>
+            <span>✈️ Processar Modal Aéreo</span>
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" id="checkMaritimo" checked>
+            <span>🚢 Processar Modal Marítimo</span>
+        </label>
+    </div>
+
+    <button onclick="testar()">Testar Seleção</button>
+
+    <div class="result" id="resultado"></div>
+
+    <script>
+        function testar() {
+            const aereo = document.getElementById('checkAereo').checked;
+            const maritimo = document.getElementById('checkMaritimo').checked;
+            
+            document.getElementById('resultado').innerHTML = `
+                <h3>Resultado:</h3>
+                <p><strong>Aéreo:</strong> ${aereo ? '✅ Selecionado' : '❌ Não selecionado'}</p>
+                <p><strong>Marítimo:</strong> ${maritimo ? '✅ Selecionado' : '❌ Não selecionado'}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
